@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Tracker</title>
+
+  <style>
+    :root {
+      --bg: #f3f5fb;
+      --card: #ffffff;
+      --text: #1c2233;
+      --muted: #6b7280;
+      --line: #e4e7f0;
+      --input: #f8f9fd;
+      --accent: #6c5ce7;
+      --accent-soft: rgba(108, 92, 231, .12);
+      --accent2: #00b894;
+      --danger: #e74c3c;
+      --shadow: 0 12px 32px rgba(28, 34, 51, .08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1220;
+      --card: #171b2e;
+      --text: #eef0ff;
+      --muted: #9aa1b9;
+      --line: #272d45;
+      --input: #111528;
+      --accent: #8b7bff;
+      --accent-soft: rgba(139, 123, 255, .16);
+      --accent2: #2ee6b8;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      transition: background .3s, color .3s;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(620px 420px at 8% 0%, rgba(108, 92, 231, .18), transparent 70%),
+        radial-gradient(520px 420px at 100% 8%, rgba(0, 184, 148, .14), transparent 70%);
+    }
+
+    [data-theme="dark"] body::before {
+      background:
+        radial-gradient(620px 420px at 8% 0%, rgba(139, 123, 255, .22), transparent 70%),
+        radial-gradient(520px 420px at 100% 8%, rgba(46, 230, 184, .12), transparent 70%);
+    }
+
+    .app {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 34px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(108, 92, 231, .35));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -.5px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      letter-spacing: -.2px;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .demo-banner {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border: 1px solid #ffe08a;
+      border-radius: 14px;
+      background: #fff3cd;
+      color: #7a5b00;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    [data-theme="dark"] .demo-banner {
+      background: #3a2f00;
+      border-color: #6b5700;
+      color: #ffe08a;
+    }
+
+    /* Hero */
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6c5ce7 0%, #8e7bff 55%, #00b894 140%);
+      color: #fff;
+      border: 0;
+      box-shadow: 0 18px 42px rgba(108, 92, 231, .3);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -110px;
+      right: -70px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .hero-main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .ring {
+      --p: 0;
+      width: 116px;
+      height: 116px;
+      flex: 0 0 116px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(
+        #fff calc(var(--p) * 1%),
+        rgba(255, 255, 255, .22) 0
+      );
+      transition: background .5s;
+    }
+
+    .ring-inner {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      border-radius: 50%;
+      background: #6c5ce7;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
+    }
+
+    .ring-inner strong {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .ring-inner span {
+      font-size: 14px;
+      opacity: .75;
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-text h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      color: #fff;
+    }
+
+    .hero-text p {
+      margin: 0 0 14px;
+      color: rgba(255, 255, 255, .86);
+      font-size: 13px;
+    }
+
+    .xp-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, .92);
+    }
+
+    .xp-row b {
+      color: #fff;
+    }
+
+    .xpbar {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .24);
+    }
+
+    .xpbar > div {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: #fff;
+      transition: width .5s ease;
+    }
+
+    /* Add form */
+
+    .add-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--input);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .add-row input {
+      flex: 1;
+    }
+
+    .add-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .add-options label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .15s, opacity .2s, background .2s, color .2s;
+    }
+
+    button:active {
+      transform: scale(.97);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: .6;
+    }
+
+    .primary {
+      padding: 12px 18px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .secondary {
+      padding: 10px 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ghost {
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Filters */
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 14px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    /* Habit list */
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      margin-bottom: 14px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .habit {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--line);
+      animation: fadeIn .25s ease;
+    }
+
+    .habit:last-child {
+      border-bottom: 0;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .habit.is-done .habit-name {
+      text-decoration: line-through;
+      opacity: .55;
+    }
+
+    .check {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      background: var(--input);
+      color: transparent;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+
+    .check:hover {
+      border-color: var(--accent);
+    }
+
+    .check.is-done {
+      border-color: var(--accent2);
+      background: var(--accent2);
+      color: #fff;
+    }
+
+    .habit-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .habit-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .habit-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .week-dots {
+      display: flex;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .dot {
+      width: 7px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--line);
+      transition: background .2s;
+    }
+
+    .dot.on {
+      background: var(--accent2);
+    }
+
+    .del {
+      flex: 0 0 auto;
+      padding: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      opacity: 0;
+    }
+
+    .habit:hover .del {
+      opacity: 1;
+    }
+
+    .del:hover {
+      color: var(--danger);
+    }
+
+    .empty {
+      padding: 30px 10px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      margin-bottom: 8px;
+      font-size: 34px;
+    }
+
+    .empty p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* Stats */
+
+    .stat {
+      margin-bottom: 15px;
+    }
+
+    .stat:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .stat-top b {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    .bar > div {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .5s ease;
+    }
+
+    .stat-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* AI */
+
+    textarea {
+      min-height: 175px;
+      margin-top: 12px;
+      resize: vertical;
+      font-family: ui-monospace, Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .ai-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Toast */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 50;
+      max-width: 90vw;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--text);
+      color: var(--bg);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 20px);
+      transition: opacity .25s, transform .25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    footer {
+      padding-top: 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 18px 12px 44px;
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 18px;
+      }
+
+      .hero-main {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .xp-row {
+        justify-content: center;
+      }
+
+      .add-row {
+        flex-direction: column;
+      }
+
+      .primary {
+        width: 100%;
+      }
+
+      .week-dots {
+        display: none;
+      }
+
+      .del {
+        opacity: .55;
+      }
+
+      .habit {
+        align-items: flex-start;
+      }
+
+      .check {
+        margin-top: 1px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <div id="demoBanner" class="demo-banner" hidden>
+      🧪 Демо-режим: данные не сохраняются. Откройте Web App,
+      чтобы работать с Google Таблицей.
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🔥</div>
+        <div>
+          <h1>Smart Tracker</h1>
+          <p id="todayLabel" class="subtitle">Загружаем…</p>
+        </div>
+      </div>
+      <button id="themeBtn" class="icon-btn" type="button" title="Переключить тему">
+        🌙
+      </button>
+    </header>
+
+    <section class="card hero">
+      <div class="hero-main">
+        <div id="ring" class="ring">
+          <div class="ring-inner">
+            <strong id="doneCount">0</strong>
+            <span id="totalCount">/0</span>
+          </div>
+        </div>
+        <div class="hero-text">
+          <h2>Прогресс дня</h2>
+          <p id="progressText">Загружаем данные…</p>
+          <div class="xp-row">
+            <span>⭐ <b id="xpValue">0</b> XP</span>
+            <span>🏆 Уровень <b id="levelValue">1</b></span>
+          </div>
+          <div class="xpbar">
+            <div id="xpFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Добавить</h2>
+      <div class="add-row">
+        <input
+          id="nameInput"
+          type="text"
+          maxlength="120"
+          autocomplete="off"
+          placeholder="Например: Читать 20 минут"
+        >
+        <button id="addBtn" class="primary" type="button">+ Добавить</button>
+      </div>
+
+      <div class="add-options">
+        <label>
+          Тип
+          <select id="typeSelect">
+            <option value="habit">🔥 Привычка</option>
+            <option value="task">✅ Задача</option>
+          </select>
+        </label>
+
+        <label>
+          Категория
+          <select id="categorySelect"></select>
+        </label>
+
+        <label id="scheduleWrap">
+          Расписание
+          <select id="scheduleSelect"></select>
+        </label>
+      </div>
+    </section>
+
+    <div id="filters" class="filters"></div>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Сегодня</h2>
+        <span id="listCount" class="muted"></span>
+      </div>
+      <div id="habits" class="habit-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>📊 Последние 7 дней</h2>
+      </div>
+      <div id="stats"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>🤖 Экспорт для AI</h2>
+      </div>
+      <p class="muted">
+        Готовый запрос с данными за неделю. Скопируйте его и отправьте в AI-чат.
+      </p>
+      <div class="ai-actions">
+        <button id="aiBtn" class="secondary" type="button">
+          Подготовить анализ
+        </button>
+        <button id="copyBtn" class="ghost" type="button" hidden>
+          Скопировать
+        </button>
+      </div>
+      <textarea
+        id="aiText"
+        readonly
+        placeholder="Здесь появятся данные для AI"
+      ></textarea>
+    </section>
+
+    <footer>
+      Telegram Smart Tracker + Tasks · Google Apps Script + Google Sheets<br>
+      Два интерфейса — одни данные.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ---------------------------------------------------------------- */
+    /* Демо-режим: работает, если Index.html открыт как обычный файл.    */
+    /* В Apps Script используется google.script.run.                     */
+    /* ---------------------------------------------------------------- */
+
+    const DEMO = (
+      typeof google === 'undefined' ||
+      !google.script ||
+      !google.script.run
+    );
+
+    const DEMO_CATEGORIES = [
+      { name: 'Здоровье', emoji: '🏃' },
+      { name: 'Учёба', emoji: '📚' },
+      { name: 'Работа', emoji: '💼' },
+      { name: 'Творчество', emoji: '🎨' },
+      { name: 'Отдых', emoji: '🌿' },
+      { name: 'Отношения', emoji: '❤️' },
+      { name: 'Развитие', emoji: '🚀' },
+      { name: 'Финансы', emoji: '💰' },
+      { name: 'Другое', emoji: '📌' }
+    ];
+
+    const DEMO_SCHEDULES = [
+      { id: 'daily', label: 'Каждый день' },
+      { id: 'weekdays', label: 'Будни' },
+      { id: 'mwf', label: 'Пн · Ср · Пт' },
+      { id: 'weekends', label: 'Выходные' }
+    ];
+
+    const demo = {
+      xp: 180,
+      items: [
+        {
+          id: 'demo-1',
+          name: 'Пить воду',
+          type: 'habit',
+          category: 'Здоровье',
+          categoryEmoji: '🏃',
+          schedule: 'daily',
+          scheduleLabel: 'Каждый день',
+          done: true,
+          doneDate: '2026-12-05',
+          week: 7,
+          weekDays: [true, true, true, true, true, true, true],
+          streak: 7
+        },
+        {
+          id: 'demo-2',
+          name: 'Читать 20 минут',
+          type: 'habit',
+          category: 'Учёба',
+          categoryEmoji: '📚',
+          schedule: 'daily',
+          scheduleLabel: 'Каждый день',
+          done: false,
+          doneDate: '',
+          week: 4,
+          weekDays: [true, true, false, true, false, true, false],
+          streak: 0
+        },
+        {
+          id: 'demo-3',
+          name: 'Прогулка 30 минут',
+          type: 'habit',
+          category: 'Здоровье',
+          categoryEmoji: '🏃',
+          schedule: 'weekends',
+          scheduleLabel: 'Выходные',
+          done: false,
+          doneDate: '',
+          week: 2,
+          weekDays: [false, false, false, false, true, true, false],
+          streak: 0
+        },
+        {
+          id: 'demo-4',
+          name: 'Сдать практическую',
+          type: 'task',
+          category: 'Работа',
+          categoryEmoji: '💼',
+          schedule: 'daily',
+          scheduleLabel: 'Один раз',
+          done: false,
+          doneDate: '',
+          week: 0,
+          weekDays: [],
+          streak: 0
+        }
+      ]
+    };
+
+    function demoSort(a, b) {
+      if (a.done !== b.done) {
+        return a.done ? 1 : -1;
+      }
+
+      if (a.type !== b.type) {
+        return a.type === 'habit' ? -1 : 1;
+      }
+
+      return a.name.localeCompare(b.name, 'ru');
+    }
+
+    function demoDashboard() {
+      const items = demo.items.slice().sort(demoSort);
+      const done = items.filter(function (item) {
+        return item.done;
+      }).length;
+
+      const levelXp = demo.xp % 100;
+
+      const stats = items
+        .filter(function (item) {
+          return item.type === 'habit';
+        })
+        .map(function (item) {
+          return {
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            emoji: item.categoryEmoji,
+            count: item.week,
+            percent: Math.round(item.week / 7 * 100),
+            streak: item.streak
+          };
+        })
+        .sort(function (a, b) {
+          return b.count - a.count || a.name.localeCompare(b.name, 'ru');
+        });
+
+      return {
+        today: '2026-12-05',
+        todayLabel: '5 декабря, суббота',
+        items: items,
+        summary: {
+          total: items.length,
+          done: done,
+          percent: items.length
+            ? Math.round(done / items.length * 100)
+            : 0,
+          xp: demo.xp,
+          level: Math.floor(demo.xp / 100) + 1,
+          levelXp: levelXp,
+          levelPercent: levelXp,
+          nextLevelXp: 100
+        },
+        stats: stats,
+        categories: DEMO_CATEGORIES,
+        schedules: DEMO_SCHEDULES
+      };
+    }
+
+    function demoAddHabit(payload) {
+      const name = String(payload.name || '').trim();
+
+      if (!name) {
+        throw new Error('Введите название');
+      }
+
+      const category = DEMO_CATEGORIES.find(function (item) {
+        return item.name === payload.category;
+      }) || DEMO_CATEGORIES[DEMO_CATEGORIES.length - 1];
+
+      const schedule = DEMO_SCHEDULES.find(function (item) {
+        return item.id === payload.schedule;
+      }) || DEMO_SCHEDULES[0];
+
+      const type = payload.type === 'task' ? 'task' : 'habit';
+
+      demo.items.push({
+        id: 'demo-' + Date.now(),
+        name: name,
+        type: type,
+        category: category.name,
+        categoryEmoji: category.emoji,
+        schedule: type === 'task' ? 'daily' : schedule.id,
+        scheduleLabel: type === 'task' ? 'Один раз' : schedule.label,
+        done: false,
+        doneDate: '',
+        week: 0,
+        weekDays: [false, false, false, false, false, false, false],
+        streak: 0
+      });
+
+      return demoDashboard();
+    }
+
+    function demoToggleHabit(id) {
+      const item = demo.items.find(function (entry) {
+        return entry.id === id;
+      });
+
+      if (!item) {
+        throw new Error('Запись не найдена');
+      }
+
+      item.done = !item.done;
+      demo.xp = Math.max(0, demo.xp + (item.done ? 10 : -10));
+
+      if (item.type === 'habit') {
+        item.weekDays[6] = item.done;
+        item.week = item.weekDays.filter(Boolean).length;
+        item.streak = item.done ? Math.max(1, item.streak + 1) : 0;
+      } else {
+        item.doneDate = item.done ? '2026-12-05' : '';
+      }
+
+      return demoDashboard();
+    }
+
+    function demoArchiveHabit(id) {
+      demo.items = demo.items.filter(function (item) {
+        return item.id !== id;
+      });
+
+      return demoDashboard();
+    }
+
+    function demoExportForAI() {
+      let text =
+        'Проанализируй мои привычки и задачи за последние 7 дней.\n\n' +
+        'Период: 2026-11-29 — 2026-12-05\n\n';
+
+      DEMO_CATEGORIES.forEach(function (category) {
+        const group = demo.items.filter(function (item) {
+          return item.type === 'habit' && item.category === category.name;
+        });
+
+        if (!group.length) {
+          return;
+        }
+
+        text += category.emoji + ' ' + category.name + ':\n';
+
+        group.forEach(function (item) {
+          text +=
+            '- ' + item.name + ': ' + item.week + '/7' +
+            (item.streak > 1 ? ', серия ' + item.streak + ' дн.' : '') +
+            '\n';
+        });
+
+        text += '\n';
+      });
+
+      const tasks = demo.items.filter(function (item) {
+        return item.type === 'task';
+      });
+
+      if (tasks.length) {
+        text += 'Задачи:\n';
+
+        tasks.forEach(function (item) {
+          text +=
+            '- ' + item.name + ': ' +
+            (item.done ? 'выполнена 2026-12-05' : 'открыта') +
+            '\n';
+        });
+
+        text += '\n';
+      }
+
+      text +=
+        'Ответь кратко:\n' +
+        '1. Что получается лучше всего?\n' +
+        '2. Где есть проблемы?\n' +
+        '3. Какой один небольшой шаг стоит попробовать на следующей неделе?';
+
+      return text;
+    }
+
+    const demoApi = {
+      getDashboard: demoDashboard,
+      addHabit: demoAddHabit,
+      toggleHabit: demoToggleHabit,
+      archiveHabit: demoArchiveHabit,
+      exportForAI: demoExportForAI
+    };
+
+    /* ---------------------------------------------------------------- */
+    /* Состояние и утилиты                                               */
+    /* ---------------------------------------------------------------- */
+
+    const state = {
+      data: null,
+      filter: 'all'
+    };
+
+    let toastTimer = null;
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+
+      if (className) {
+        node.className = className;
+      }
+
+      if (text !== undefined) {
+        node.textContent = text;
+      }
+
+      return node;
+    }
+
+    function callServer(method, args, onSuccess, onFailure) {
+      args = args || [];
+
+      if (DEMO) {
+        setTimeout(function () {
+          try {
+            if (!demoApi[method]) {
+              throw new Error('Демо-метод не найден: ' + method);
+            }
+
+            onSuccess(demoApi[method].apply(null, args));
+          } catch (error) {
+            onFailure(error);
+          }
+        }, 140);
+
+        return;
+      }
+
+      const runner = google.script.run
+        .withSuccessHandler(onSuccess)
+        .withFailureHandler(onFailure);
+
+      switch (method) {
+        case 'getDashboard':
+          runner.getDashboard();
+          break;
+
+        case 'addHabit':
+          runner.addHabit(args[0]);
+          break;
+
+        case 'toggleHabit':
+          runner.toggleHabit(args[0]);
+          break;
+
+        case 'archiveHabit':
+          runner.archiveHabit(args[0]);
+          break;
+
+        case 'exportForAI':
+          runner.exportForAI();
+          break;
+
+        default:
+          onFailure(new Error('Неизвестный серверный метод: ' + method));
+      }
+    }
+
+    function toast(message, isError) {
+      const node = document.getElementById('toast');
+
+      node.textContent = message;
+      node.className = 'toast show' + (isError ? ' error' : '');
+
+      clearTimeout(toastTimer);
+
+      toastTimer = setTimeout(function () {
+        node.className = 'toast';
+      }, 2800);
+    }
+
+    function showError(error) {
+      console.error(error);
+      toast(error && error.message ? error.message : String(error), true);
+    }
+
+    function formatShort(dateString) {
+      const parts = String(dateString || '').split('-');
+
+      return parts.length === 3
+        ? parts[2] + '.' + parts[1]
+        : dateString;
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Отрисовка                                                         */
+    /* ---------------------------------------------------------------- */
+
+    function refresh(data) {
+      if (!data || !data.summary) {
+        return;
+      }
+
+      state.data = data;
+
+      populateSelects(data);
+      renderHero(data);
+      renderFilters(data.categories);
+      renderItems();
+      renderStats(data.stats);
+    }
+
+    function populateSelects(data) {
+      const categorySelect = document.getElementById('categorySelect');
+
+      if (categorySelect.options.length === 0) {
+        (data.categories || []).forEach(function (category) {
+          const option = document.createElement('option');
+          option.value = category.name;
+          option.textContent = category.emoji + ' ' + category.name;
+          categorySelect.appendChild(option);
+        });
+      }
+
+      const scheduleSelect = document.getElementById('scheduleSelect');
+
+      if (scheduleSelect.options.length === 0) {
+        (data.schedules || []).forEach(function (schedule) {
+          const option = document.createElement('option');
+          option.value = schedule.id;
+          option.textContent = schedule.label;
+          scheduleSelect.appendChild(option);
+        });
+      }
+    }
+
+    function renderHero(data) {
+      const summary = data.summary;
+
+      document.getElementById('todayLabel').textContent = data.todayLabel;
+
+      document.getElementById('doneCount').textContent = summary.done;
+      document.getElementById('totalCount').textContent = '/' + summary.total;
+
+      document.getElementById('ring').style.setProperty(
+        '--p',
+        String(summary.percent)
+      );
+
+      document.getElementById('progressText').textContent = summary.total
+        ? 'Выполнено ' + summary.done + ' из ' + summary.total +
+          ' · ' + summary.percent + '%'
+        : 'На сегодня пока нет привычек';
+
+      document.getElementById('xpValue').textContent = summary.xp;
+      document.getElementById('levelValue').textContent = summary.level;
+      document.getElementById('xpFill').style.width =
+        Math.max(0, Math.min(100, summary.levelPercent)) + '%';
+    }
+
+    function renderFilters(categories) {
+      const box = document.getElementById('filters');
+
+      box.innerHTML = '';
+
+      const definitions = [
+        { id: 'all', label: 'Все' },
+        { id: 'type:habit', label: '🔥 Привычки' },
+        { id: 'type:task', label: '✅ Задачи' }
+      ].concat((categories || []).map(function (category) {
+        return {
+          id: 'cat:' + category.name,
+          label: category.emoji + ' ' + category.name
+        };
+      }));
+
+      definitions.forEach(function (definition) {
+        const button = el(
+          'button',
+          'chip' + (state.filter === definition.id ? ' active' : ''),
+          definition.label
+        );
+
+        button.type = 'button';
+
+        button.onclick = function () {
+          state.filter = definition.id;
+          renderFilters(categories);
+          renderItems();
+        };
+
+        box.appendChild(button);
+      });
+    }
+
+    function matchesFilter(item) {
+      if (state.filter === 'all') {
+        return true;
+      }
+
+      if (state.filter === 'type:habit') {
+        return item.type === 'habit';
+      }
+
+      if (state.filter === 'type:task') {
+        return item.type === 'task';
+      }
+
+      if (state.filter.indexOf('cat:') === 0) {
+        return item.category === state.filter.slice(4);
+      }
+
+      return true;
+    }
+
+    function renderItems() {
+      const box = document.getElementById('habits');
+      const allItems = state.data.items || [];
+      const items = allItems.filter(matchesFilter);
+
+      document.getElementById('listCount').textContent =
+        items.length + ' из ' + allItems.length;
+
+      box.innerHTML = '';
+
+      if (!items.length) {
+        const empty = el('div', 'empty');
+        empty.appendChild(el('div', 'empty-icon', '🌱'));
+        empty.appendChild(el(
+          'p',
+          '',
+          allItems.length
+            ? 'В этой категории пока пусто.'
+            : 'Пока пусто. Добавьте первую привычку или задачу.'
+        ));
+        box.appendChild(empty);
+
+        return;
+      }
+
+      items.forEach(function (item) {
+        const row = el(
+          'div',
+          'habit' + (item.done ? ' is-done' : '')
+        );
+
+        const check = el(
+          'button',
+          'check' + (item.done ? ' is-done' : ''),
+          '✓'
+        );
+
+        check.type = 'button';
+        check.title = item.done
+          ? 'Снять отметку'
+          : 'Отметить выполнение';
+
+        check.setAttribute('aria-label', check.title);
+
+        check.onclick = function () {
+          toggleItem(item.id, check);
+        };
+
+        const main = el('div', 'habit-main');
+        const nameLine = el('div', 'habit-name');
+
+        nameLine.appendChild(document.createTextNode(item.name));
+
+        const badge = el(
+          'span',
+          'badge',
+          item.type === 'task'
+            ? '✅ Задача'
+            : item.categoryEmoji + ' ' + item.category
+        );
+
+        nameLine.appendChild(badge);
+        main.appendChild(nameLine);
+
+        const meta = el('div', 'habit-meta');
+        const parts = [];
+
+        if (item.type === 'habit') {
+          if (item.streak > 1) {
+            parts.push('🔥 серия ' + item.streak);
+          }
+
+          parts.push('📅 ' + item.scheduleLabel);
+          parts.push('📈 ' + item.week + '/7');
+        } else {
+          parts.push(item.categoryEmoji + ' ' + item.category);
+          parts.push(
+            item.done
+              ? '✅ выполнена' +
+                (item.doneDate ? ' ' + formatShort(item.doneDate) : '')
+              : '⏳ открыта'
+          );
+        }
+
+        meta.textContent = parts.join(' · ');
+        main.appendChild(meta);
+
+        row.appendChild(check);
+        row.appendChild(main);
+
+        if (
+          item.type === 'habit' &&
+          item.weekDays &&
+          item.weekDays.length
+        ) {
+          const dots = el('div', 'week-dots');
+
+          const labels = [
+            '6 дн. назад',
+            '5 дн. назад',
+            '4 дн. назад',
+            '3 дн. назад',
+            '2 дн. назад',
+            'вчера',
+            'сегодня'
+          ];
+
+          item.weekDays.forEach(function (done, index) {
+            const dot = el('span', 'dot' + (done ? ' on' : ''));
+            dot.title = labels[index] + (done ? ': выполнено' : ': нет отметки');
+            dots.appendChild(dot);
+          });
+
+          row.appendChild(dots);
+        }
+
+        const remove = el('button', 'del', '✕');
+        remove.type = 'button';
+        remove.title = 'Удалить';
+        remove.setAttribute('aria-label', 'Удалить ' + item.name);
+
+        remove.onclick = function () {
+          archiveItem(item);
+        };
+
+        row.appendChild(remove);
+        box.appendChild(row);
+      });
+    }
+
+    function renderStats(stats) {
+      const box = document.getElementById('stats');
+
+      box.innerHTML = '';
+
+      if (!stats || !stats.length) {
+        box.appendChild(el(
+          'p',
+          'muted',
+          'Статистика появится после добавления привычек.'
+        ));
+
+        return;
+      }
+
+      stats.forEach(function (item) {
+        const row = el('div', 'stat');
+        const top = el('div', 'stat-top');
+
+        top.appendChild(el(
+          'span',
+          '',
+          item.emoji + ' ' + item.name
+        ));
+
+        top.appendChild(el('b', '', item.count + '/7'));
+        row.appendChild(top);
+
+        const bar = el('div', 'bar');
+        const fill = el('div');
+
+        fill.style.width =
+          Math.max(0, Math.min(100, item.percent)) + '%';
+
+        bar.appendChild(fill);
+        row.appendChild(bar);
+
+        if (item.streak > 1) {
+          row.appendChild(el(
+            'div',
+            'stat-sub',
+            '🔥 серия ' + item.streak + ' дн.'
+          ));
+        }
+
+        box.appendChild(row);
+      });
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Действия                                                          */
+    /* ---------------------------------------------------------------- */
+
+    function load() {
+      callServer('getDashboard', [], refresh, showError);
+    }
+
+    function toggleItem(id, button) {
+      button.disabled = true;
+
+      callServer('toggleHabit', [id], function (data) {
+        refresh(data);
+      }, function (error) {
+        button.disabled = false;
+        showError(error);
+      });
+    }
+
+    function addItem() {
+      const input = document.getElementById('nameInput');
+      const name = input.value.trim();
+
+      if (!name) {
+        input.focus();
+        toast('Введите название', true);
+        return;
+      }
+
+      const type = document.getElementById('typeSelect').value;
+
+      const payload = {
+        name: name,
+        type: type,
+        category: document.getElementById('categorySelect').value,
+        schedule: document.getElementById('scheduleSelect').value
+      };
+
+      const button = document.getElementById('addBtn');
+
+      button.disabled = true;
+
+      callServer('addHabit', [payload], function (data) {
+        input.value = '';
+        button.disabled = false;
+
+        refresh(data);
+        toast(type === 'task' ? 'Задача добавлена' : 'Привычка добавлена');
+
+        input.focus();
+      }, function (error) {
+        button.disabled = false;
+        showError(error);
+      });
+    }
+
+    function archiveItem(item) {
+      const confirmed = window.confirm(
+        'Удалить «' + item.name + '»?\n' +
+        'История выполнения останется в Google Таблице.'
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      callServer('archiveHabit', [item.id], function (data) {
+        refresh(data);
+        toast('Удалено');
+      }, showError);
+    }
+
+    function makeAIExport() {
+      const button = document.getElementById('aiBtn');
+      const textarea = document.getElementById('aiText');
+      const copyButton = document.getElementById('copyBtn');
+
+      button.disabled = true;
+
+      callServer('exportForAI', [], function (text) {
+        textarea.value = text;
+        copyButton.hidden = false;
+        button.disabled = false;
+        toast('Готово — можно копировать');
+      }, function (error) {
+        button.disabled = false;
+        showError(error);
+      });
+    }
+
+    function copyAI() {
+      const textarea = document.getElementById('aiText');
+
+      if (!textarea.value) {
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value).then(function () {
+          toast('Скопировано');
+        }, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+
+      function fallbackCopy() {
+        textarea.removeAttribute('readonly');
+        textarea.select();
+
+        try {
+          document.execCommand('copy');
+          toast('Скопировано');
+        } catch (error) {
+          toast('Выделите текст и скопируйте вручную', true);
+        }
+
+        textarea.setAttribute('readonly', 'readonly');
+      }
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Тема                                                              */
+    /* ---------------------------------------------------------------- */
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+
+      document.getElementById('themeBtn').textContent =
+        theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function initTheme() {
+      let theme = 'light';
+
+      try {
+        theme = localStorage.getItem('tracker-theme') || 'light';
+      } catch (error) {
+        // localStorage может быть недоступен в sandbox.
+      }
+
+      applyTheme(theme === 'dark' ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+
+      const next = current === 'dark' ? 'light' : 'dark';
+
+      applyTheme(next);
+
+      try {
+        localStorage.setItem('tracker-theme', next);
+      } catch (error) {
+        // Ничего страшного: тема просто не запомнится.
+      }
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Инициализация                                                     */
+    /* ---------------------------------------------------------------- */
+
+    function syncScheduleVisibility() {
+      document.getElementById('scheduleWrap').hidden =
+        document.getElementById('typeSelect').value === 'task';
+    }
+
+    function bindEvents() {
+      document.getElementById('addBtn').onclick = addItem;
+
+      document.getElementById('nameInput').addEventListener(
+        'keydown',
+        function (event) {
+          if (event.key === 'Enter') {
+            addItem();
+          }
+        }
+      );
+
+      document.getElementById('typeSelect').addEventListener(
+        'change',
+        syncScheduleVisibility
+      );
+
+      document.getElementById('aiBtn').onclick = makeAIExport;
+      document.getElementById('copyBtn').onclick = copyAI;
+      document.getElementById('themeBtn').onclick = toggleTheme;
+    }
+
+    function init() {
+      initTheme();
+      bindEvents();
+      syncScheduleVisibility();
+
+      if (DEMO) {
+        document.getElementById('demoBanner').hidden = false;
+      }
+
+      load();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

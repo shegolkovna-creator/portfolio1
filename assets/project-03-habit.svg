@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Превью приложения Habit RPG">
+  <rect width="800" height="450" fill="#0b1220"/>
+  <rect x="28" y="24" width="744" height="402" rx="18" fill="#0e1626" stroke="#334155"/>
+  <circle cx="56" cy="52" r="6" fill="#ff5f57"/><circle cx="76" cy="52" r="6" fill="#febc2e"/><circle cx="96" cy="52" r="6" fill="#28c840"/>
+  <text x="120" y="57" fill="#94a3b8" font-family="Consolas, monospace" font-size="15">Habit RPG · LocalStorage</text>
+  <rect x="52" y="80" width="320" height="110" rx="14" fill="#070b14" stroke="#1e293b"/>
+  <text x="76" y="118" fill="#e7edf7" font-family="Segoe UI, Arial" font-size="20" font-weight="bold">Уровень 4</text>
+  <rect x="76" y="140" width="270" height="12" rx="6" fill="#1e293b"/>
+  <rect x="76" y="140" width="180" height="12" rx="6" fill="#34d399"/>
+  <text x="76" y="177" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">240 / 400 XP</text>
+  <rect x="52" y="210" width="696" height="190" rx="14" fill="#070b14" stroke="#1e293b"/>
+  <g font-family="Segoe UI, Arial" font-size="17" fill="#e7edf7">
+    <text x="76" y="252">✓  Зарядка</text><text x="76" y="300">✓  Пить воду</text><text x="76" y="348">○  Читать 20 минут</text>
+  </g>
+  <g fill="#34d399" font-family="Consolas, monospace" font-size="14">
+    <text x="560" y="252">+10 XP</text><text x="560" y="300">+10 XP</text>
+  </g>
+  <g stroke="#334155"><line x1="70" y1="270" x2="730" y2="270"/><line x1="70" y1="318" x2="730" y2="318"/></g>
+</svg>

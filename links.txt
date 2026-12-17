@@ -1,0 +1,15 @@
+Ссылки на практическую работу №12 — Portfolio 2.0
+================================================
+
+Сайт (GitHub Pages): [вставить после публикации]
+Репозиторий с кодом: [вставить после публикации]
+Профиль GitHub: https://github.com/shegolkovna-creator
+Почта: shegolkovna@gmail.com
+Telegram: https://t.me/nikitaa1616
+
+Демонстрации внутри сайта:
+- demos/game/index.html — игра «Лови звёзды»
+- demos/habit/index.html — приложение Habit RPG
+- demos/tracker/index.html — интерфейс Smart Tracker (демо-режим)
+
+Видеопрезентация: [вставить ссылку или указать файл presentation.mp4]
