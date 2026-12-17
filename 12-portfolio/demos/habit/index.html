@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit RPG — демо</title>
+  <style>
+    :root { --bg:#070b14; --card:#0e1626; --soft:#0b1220; --text:#e7edf7; --muted:#94a3b8; --accent:#34d399; --accent2:#22d3ee; --border:rgba(148,163,184,.18); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Segoe UI,Inter,system-ui,Arial,sans-serif; color:var(--text);
+      background:radial-gradient(700px 500px at 90% -10%,rgba(52,211,153,.12),transparent 60%),var(--bg); padding:26px 18px 50px; }
+    .wrap { width:min(900px,100%); margin:0 auto; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+    h1 { margin:0; font-size:1.9rem; letter-spacing:-.03em; }
+    h1 span { color:var(--accent); }
+    .date { color:var(--muted); font-size:.85rem; }
+    .panel { padding:22px; border:1px solid var(--border); border-radius:18px; background:var(--card); margin-bottom:18px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .stat { padding:18px; border:1px solid var(--border); border-radius:14px; background:var(--soft); }
+    .stat b { display:block; font-size:1.8rem; color:var(--accent); line-height:1.1; }
+    .stat small { color:var(--muted); font-size:.78rem; }
+    .bar { height:9px; margin-top:12px; border-radius:999px; background:var(--soft); overflow:hidden; }
+    .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .35s ease; }
+    .add { display:flex; gap:10px; flex-wrap:wrap; }
+    input { flex:1; min-width:200px; padding:12px 14px; border:1px solid var(--border); border-radius:11px; background:var(--soft); color:var(--text); }
+    button { padding:12px 18px; border:0; border-radius:11px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#04140f; font-weight:700; cursor:pointer; }
+    button.ghost { background:transparent; border:1px solid var(--border); color:var(--muted); }
+    .list { display:grid; gap:10px; }
+    .habit { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid var(--border); border-radius:13px; background:var(--soft); }
+    .habit.done { opacity:.62; }
+    .check { width:26px; height:26px; flex:none; border:2px solid var(--accent); border-radius:8px; background:transparent; color:var(--accent); font-size:.9rem; cursor:pointer; }
+    .habit.done .check { background:var(--accent); color:#04140f; }
+    .habit .name { flex:1; }
+    .habit.done .name { text-decoration:line-through; }
+    .xp { color:var(--accent); font-size:.8rem; font-family:Consolas,monospace; }
+    .del { border:0; background:transparent; color:var(--muted); font-size:1.3rem; cursor:pointer; padding:2px 8px; }
+    .del:hover { color:#fb7185; }
+    .note { color:var(--muted); font-size:.82rem; margin-top:14px; }
+    @media (max-width:560px) { .stats { grid-template-columns:1fr; } h1 { font-size:1.5rem; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎮 Habit <span>RPG</span></h1>
+      <div class="date" id="date"></div>
+    </header>
+
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><b id="level">1</b><small>Уровень</small></div>
+        <div class="stat"><b id="xp">0</b><small>Опыт (XP)</small>
+          <div class="bar"><i id="bar" style="width:0%"></i></div>
+        </div>
+        <div class="stat"><b id="doneCount">0 / 0</b><small>Выполнено сегодня</small></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="add">
+        <input id="name" type="text" maxlength="60" placeholder="Новая привычка, например: Зарядка" />
+        <button id="addBtn" type="button">+ Добавить</button>
+      </div>
+      <p class="note">Данные сохраняются в LocalStorage. +10 XP за отметку, новый уровень каждые 100 XP.</p>
+    </div>
+
+    <div class="panel">
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var KEY = 'habit-rpg-demo-v1';
+      var today = new Date().toISOString().slice(0, 10);
+      document.getElementById('date').textContent = new Date().toLocaleDateString('ru-RU', { day:'numeric', month:'long', weekday:'long' });
+
+      function load() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+          if (!Array.isArray(raw)) return [];
+          return raw.filter(function (h) {
+            return h && typeof h.name === 'string' && typeof h.done === 'boolean' && typeof h.xp === 'number' && isFinite(h.xp);
+          });
+        } catch (e) { return []; }
+      }
+
+      var habits = load();
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(habits)); } catch (e) {} }
+
+      function render() {
+        var list = document.getElementById('list');
+        list.textContent = '';
+        habits.forEach(function (habit, index) {
+          var row = document.createElement('div');
+          row.className = 'habit' + (habit.done ? ' done' : '');
+
+          var check = document.createElement('button');
+          check.type = 'button';
+          check.className = 'check';
+          check.textContent = habit.done ? '✓' : '';
+          check.setAttribute('aria-label', habit.done ? 'Снять отметку' : 'Отметить выполнение');
+          check.addEventListener('click', function () {
+            habit.done = !habit.done;
+            habit.xp = habit.done ? 10 : 0;
+            habit.date = today;
+            save(); render();
+          });
+
+          var name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = habit.name;
+
+          var xp = document.createElement('span');
+          xp.className = 'xp';
+          xp.textContent = '+' + habit.xp + ' XP';
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del';
+          del.textContent = '×';
+          del.setAttribute('aria-label', 'Удалить привычку');
+          del.addEventListener('click', function () { habits.splice(index, 1); save(); render(); });
+
+          row.appendChild(check); row.appendChild(name); row.appendChild(xp); row.appendChild(del);
+          list.appendChild(row);
+        });
+
+        var total = habits.reduce(function (sum, h) { return sum + h.xp; }, 0);
+        var level = Math.floor(total / 100) + 1;
+        var done = habits.filter(function (h) { return h.done; }).length;
+        document.getElementById('level').textContent = level;
+        document.getElementById('xp').textContent = total;
+        document.getElementById('doneCount').textContent = done + ' / ' + habits.length;
+        document.getElementById('bar').style.width = (total % 100) + '%';
+      }
+
+      function add() {
+        var input = document.getElementById('name');
+        var value = input.value.trim();
+        if (!value) { input.focus(); return; }
+        habits.push({ name: value, done: false, xp: 0, date: today });
+        input.value = '';
+        save(); render();
+      }
+
+      document.getElementById('addBtn').addEventListener('click', add);
+      document.getElementById('name').addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
+      render();
+    })();
+  </script>
+</body>
+</html>

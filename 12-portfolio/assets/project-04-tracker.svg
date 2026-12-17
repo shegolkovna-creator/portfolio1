@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Превью Smart Tracker">
+  <rect width="800" height="450" fill="#0b1220"/>
+  <rect x="28" y="24" width="744" height="402" rx="18" fill="#0e1626" stroke="#334155"/>
+  <circle cx="56" cy="52" r="6" fill="#ff5f57"/><circle cx="76" cy="52" r="6" fill="#febc2e"/><circle cx="96" cy="52" r="6" fill="#28c840"/>
+  <text x="120" y="57" fill="#94a3b8" font-family="Consolas, monospace" font-size="15">Smart Tracker · Web + Telegram</text>
+  <rect x="52" y="80" width="210" height="95" rx="12" fill="#070b14" stroke="#1e293b"/>
+  <text x="72" y="118" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">Выполнено за 7 дней</text>
+  <text x="72" y="157" fill="#34d399" font-family="Consolas, monospace" font-size="30" font-weight="bold">18 / 21</text>
+  <rect x="278" y="80" width="210" height="95" rx="12" fill="#070b14" stroke="#1e293b"/>
+  <text x="298" y="118" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">Серия</text>
+  <text x="298" y="157" fill="#fbbf24" font-family="Consolas, monospace" font-size="30" font-weight="bold">7 дней 🔥</text>
+  <rect x="504" y="80" width="244" height="95" rx="12" fill="#070b14" stroke="#1e293b"/>
+  <text x="524" y="118" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">Уровень</text>
+  <text x="524" y="157" fill="#22d3ee" font-family="Consolas, monospace" font-size="30" font-weight="bold">LVL 3</text>
+  <rect x="52" y="195" width="696" height="207" rx="12" fill="#070b14" stroke="#1e293b"/>
+  <text x="76" y="235" fill="#e7edf7" font-family="Segoe UI, Arial" font-size="18">Сегодня</text>
+  <g font-family="Segoe UI, Arial" font-size="16" fill="#cbd5e1">
+    <text x="80" y="277">🔥 Зарядка · Здоровье</text><text x="80" y="320">✓ Пить воду · Здоровье</text><text x="80" y="363">✅ Сдать отчёт · Учёба</text>
+  </g>
+  <text x="620" y="235" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">/list /add /done /stats /ai</text>
+</svg>

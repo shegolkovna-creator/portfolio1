@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Превью MovieMatch">
+  <rect width="800" height="450" fill="#0b1220"/>
+  <rect x="28" y="24" width="744" height="402" rx="18" fill="#0e1626" stroke="#334155"/>
+  <circle cx="56" cy="52" r="6" fill="#ff5f57"/><circle cx="76" cy="52" r="6" fill="#febc2e"/><circle cx="96" cy="52" r="6" fill="#28c840"/>
+  <text x="120" y="57" fill="#94a3b8" font-family="Consolas, monospace" font-size="15">MovieMatch · TMDB API · Streamlit</text>
+  <text x="52" y="108" fill="#e7edf7" font-family="Segoe UI, Arial" font-size="26" font-weight="bold">🎬 MovieMatch</text>
+  <g>
+    <rect x="52" y="132" width="210" height="250" rx="12" fill="#070b14" stroke="#1e293b"/>
+    <rect x="294" y="132" width="210" height="250" rx="12" fill="#070b14" stroke="#1e293b"/>
+    <rect x="536" y="132" width="210" height="250" rx="12" fill="#070b14" stroke="#1e293b"/>
+    <rect x="76" y="156" width="162" height="150" rx="8" fill="#1e293b"/>
+    <rect x="318" y="156" width="162" height="150" rx="8" fill="#1e293b"/>
+    <rect x="560" y="156" width="162" height="150" rx="8" fill="#1e293b"/>
+  </g>
+  <g font-family="Segoe UI, Arial" font-size="15" fill="#e7edf7">
+    <text x="76" y="326">Фильм 1</text><text x="318" y="326">Фильм 2</text><text x="560" y="326">Фильм 3</text>
+  </g>
+  <g font-family="Consolas, monospace" font-size="13" fill="#34d399">
+    <text x="76" y="352">★ 8.1 · 2019</text><text x="318" y="352">★ 7.6 · 2016</text><text x="560" y="352">★ 7.9 · 2022</text>
+  </g>
+  <text x="52" y="410" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">GET /3/discover/movie → JSON → карточки</text>
+</svg>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лови звёзды — браузерная игра</title>
+  <style>
+    /* ===== Общий стиль страницы ===== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .game-wrap {
+      width: 100%;
+      max-width: 760px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: #cbd5e1;
+    }
+
+    /* ===== Панель состояния (очки, жизни, скорость) ===== */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      min-width: 120px;
+      font-size: 18px;
+    }
+
+    .stat span {
+      font-weight: bold;
+      color: #fbbf24;
+    }
+
+    /* ===== Игровое поле ===== */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: 3px solid #475569;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: linear-gradient(180deg, #1e3a5f 0%, #172554 100%);
+    }
+
+    /* ===== Экран поверх игры (старт / game over) ===== */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      margin: 0;
+      font-size: 36px;
+    }
+
+    .overlay p {
+      margin: 0;
+      font-size: 18px;
+      color: #e2e8f0;
+      max-width: 420px;
+      line-height: 1.4;
+    }
+
+    .final-score {
+      font-size: 22px;
+      color: #fbbf24;
+      font-weight: bold;
+    }
+
+    /* ===== Выбор скорости ===== */
+    .speed-select {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      color: #e2e8f0;
+    }
+
+    .speed-select select {
+      padding: 8px 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #64748b;
+      background: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+
+    /* ===== Кнопки ===== */
+    .buttons {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      background: #3b82f6;
+      color: white;
+      font-size: 18px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .hint {
+      margin-top: 14px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <h1>Лови звёзды</h1>
+    <p class="subtitle">Лови падающие звёзды корзиной и не пропускай их!</p>
+
+    <!-- Панель состояния: данные, которые хранит игра -->
+    <div class="stats">
+      <div class="stat">Очки: <span id="score">0</span></div>
+      <div class="stat">Жизни: <span id="lives">3</span></div>
+      <div class="stat">Скорость: <span id="speed">1</span></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <!-- Игровое поле -->
+      <canvas id="game" width="720" height="420"></canvas>
+
+      <!-- Экран старта / конца игры -->
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">Лови звёзды</h2>
+        <p id="overlayText">Управляй корзиной стрелками ← → или мышкой. Поймай как можно больше звёзд!</p>
+        <div class="final-score" id="finalScore"></div>
+
+        <div class="speed-select">
+          <label for="speedSelect">Скорость:</label>
+          <select id="speedSelect">
+            <option value="easy">Медленно</option>
+            <option value="normal" selected>Обычно</option>
+            <option value="fast">Быстро</option>
+          </select>
+        </div>
+
+        <button id="startBtn">Начать игру</button>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button id="restartBtn">Начать заново</button>
+    </div>
+
+    <p class="hint">Управление: стрелки ← → или движение мыши по полю</p>
+  </div>
+
+  <script>
+    // ==========================
+    // 1) СОСТОЯНИЕ ИГРЫ (данные)
+    // ==========================
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const livesEl = document.getElementById("lives");
+    const speedEl = document.getElementById("speed");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayText = document.getElementById("overlayText");
+    const finalScoreEl = document.getElementById("finalScore");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const speedSelect = document.getElementById("speedSelect");
+
+    // Настройки скорости (можно выбрать перед стартом)
+    const speedSettings = {
+      easy:   { speed: 1.5, spawnInterval: 80, label: "Медленно" },
+      normal: { speed: 2.2, spawnInterval: 60, label: "Обычно" },
+      fast:   { speed: 3.2, spawnInterval: 40, label: "Быстро" }
+    };
+
+    // Переменные состояния игры
+    let score = 0;            // сколько звёзд поймал игрок
+    let lives = 3;            // сколько жизней осталось
+    let speed = 2;            // базовая скорость падения звёзд
+    let isRunning = false;    // идёт ли игра прямо сейчас
+    let animationId = null;   // id кадра анимации (чтобы остановить игру)
+
+    // Игрок (корзина)
+    const player = {
+      width: 100,
+      height: 20,
+      x: canvas.width / 2 - 50,
+      y: canvas.height - 40,
+      moveSpeed: 7,
+      moveLeft: false,
+      moveRight: false
+    };
+
+    // Массив падающих звёзд
+    let stars = [];
+
+    // Таймер появления новых звёзд
+    let spawnTimer = 0;
+    let spawnInterval = 60; // каждые ~60 кадров появляется новая звезда
+
+    // ==========================
+    // 2) ФУНКЦИИ
+    // ==========================
+
+    // Обновляем текст на экране (очки, жизни, скорость)
+    function updateUI() {
+      scoreEl.textContent = score;
+      livesEl.textContent = lives;
+      speedEl.textContent = Math.round(speed * 10) / 10;
+    }
+
+    // Создаём новую падающую звезду
+    function spawnStar() {
+      const star = {
+        x: Math.random() * (canvas.width - 20) + 10,
+        y: -20,
+        radius: 12,
+        speed: speed + Math.random() * 1.5
+      };
+      stars.push(star);
+    }
+
+    // Сбрасываем состояние игры к начальным значениям
+    function resetGame() {
+      const chosen = speedSettings[speedSelect.value] || speedSettings.normal;
+
+      score = 0;
+      lives = 3;
+      speed = chosen.speed;
+      spawnInterval = chosen.spawnInterval;
+      stars = [];
+      spawnTimer = 0;
+      player.x = canvas.width / 2 - player.width / 2;
+      player.moveLeft = false;
+      player.moveRight = false;
+      updateUI();
+    }
+
+    // Запуск игры (кнопка "Начать")
+    function startGame() {
+      resetGame();
+      isRunning = true;
+      overlay.classList.add("hidden");
+      finalScoreEl.textContent = "";
+      // Если анимация уже была, остановим её перед новым запуском
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+      gameLoop();
+    }
+
+    // Перезапуск игры (кнопка "Начать заново" или после проигрыша)
+    function restartGame() {
+      startGame();
+    }
+
+    // Конец игры
+    function gameOver() {
+      isRunning = false;
+      overlay.classList.remove("hidden");
+      overlayTitle.textContent = "Игра окончена!";
+      overlayText.textContent = "Ты пропустил слишком много звёзд. Попробуешь ещё раз?";
+      finalScoreEl.textContent = "Твой результат: " + score + " очков";
+      startBtn.textContent = "Играть снова";
+    }
+
+    // Управление с клавиатуры: нажали клавишу
+    function handleKeyDown(event) {
+      if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") {
+        player.moveLeft = true;
+      }
+      if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
+        player.moveRight = true;
+      }
+    }
+
+    // Управление с клавиатуры: отпустили клавишу
+    function handleKeyUp(event) {
+      if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") {
+        player.moveLeft = false;
+      }
+      if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") {
+        player.moveRight = false;
+      }
+    }
+
+    // Управление мышью: корзина следует за курсором
+    function handleMouseMove(event) {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = event.clientX - rect.left;
+      // Пересчитываем координату мыши с учётом масштаба canvas
+      const scaleX = canvas.width / rect.width;
+      const gameX = mouseX * scaleX;
+      player.x = gameX - player.width / 2;
+      keepPlayerInside();
+    }
+
+    // Не даём корзине выйти за границы поля
+    function keepPlayerInside() {
+      if (player.x < 0) {
+        player.x = 0;
+      }
+      if (player.x + player.width > canvas.width) {
+        player.x = canvas.width - player.width;
+      }
+    }
+
+    // Проверка столкновения: звезда попала в корзину?
+    function isCaught(star) {
+      const basketTop = player.y;
+      const basketBottom = player.y + player.height;
+      const basketLeft = player.x;
+      const basketRight = player.x + player.width;
+
+      // Простая проверка: центр звезды внутри прямоугольника корзины
+      return (
+        star.x >= basketLeft &&
+        star.x <= basketRight &&
+        star.y + star.radius >= basketTop &&
+        star.y - star.radius <= basketBottom
+      );
+    }
+
+    // Рисуем корзину игрока
+    function drawPlayer() {
+      // Основание корзины
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+
+      // Бортики корзины
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(player.x, player.y - 8, 8, 12);
+      ctx.fillRect(player.x + player.width - 8, player.y - 8, 8, 12);
+
+      // Подпись
+      ctx.fillStyle = "#78350f";
+      ctx.font = "12px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("КОРЗИНА", player.x + player.width / 2, player.y + 14);
+      ctx.textAlign = "left";
+    }
+
+    // Рисуем звезду
+    function drawStar(star) {
+      ctx.save();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      // Рисуем простую звезду из 5 лучей
+      for (let i = 0; i < 5; i++) {
+        const outerAngle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+        const innerAngle = outerAngle + Math.PI / 5;
+        const outerX = star.x + Math.cos(outerAngle) * star.radius;
+        const outerY = star.y + Math.sin(outerAngle) * star.radius;
+        const innerX = star.x + Math.cos(innerAngle) * (star.radius / 2);
+        const innerY = star.y + Math.sin(innerAngle) * (star.radius / 2);
+        if (i === 0) {
+          ctx.moveTo(outerX, outerY);
+        } else {
+          ctx.lineTo(outerX, outerY);
+        }
+        ctx.lineTo(innerX, innerY);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Рисуем всё на экране
+    function draw() {
+      // Очищаем поле
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Рисуем "землю"
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, canvas.height - 15, canvas.width, 15);
+
+      // Рисуем звёзды
+      for (let i = 0; i < stars.length; i++) {
+        drawStar(stars[i]);
+      }
+
+      // Рисуем игрока
+      drawPlayer();
+    }
+
+    // Основная логика игры: движение, столкновения, правила
+    function update() {
+      // Двигаем корзину по нажатию клавиш
+      if (player.moveLeft) {
+        player.x = player.x - player.moveSpeed;
+      }
+      if (player.moveRight) {
+        player.x = player.x + player.moveSpeed;
+      }
+      keepPlayerInside();
+
+      // Создаём новые звёзды по таймеру
+      spawnTimer++;
+      if (spawnTimer >= spawnInterval) {
+        spawnStar();
+        spawnTimer = 0;
+      }
+
+      // Обновляем каждую звезду
+      for (let i = stars.length - 1; i >= 0; i--) {
+        const star = stars[i];
+        star.y = star.y + star.speed; // звезда падает вниз
+
+        // УСЛОВИЕ 1: звезда поймана корзиной
+        if (isCaught(star)) {
+          score++;             // увеличиваем очки
+          stars.splice(i, 1);  // убираем звезду с поля
+          updateUI();
+
+          // Каждые 5 очков немного увеличиваем скорость (усложнение игры)
+          if (score % 5 === 0) {
+            speed = speed + 0.3;
+            if (spawnInterval > 25) {
+              spawnInterval = spawnInterval - 3; // звёзды появляются чаще
+            }
+            updateUI();
+          }
+          continue;
+        }
+
+        // УСЛОВИЕ 2: звезда упала ниже экрана (пропущена)
+        if (star.y - star.radius > canvas.height) {
+          lives--;             // уменьшаем жизни
+          stars.splice(i, 1);  // убираем звезду
+          updateUI();
+
+          // УСЛОВИЕ 3: жизней не осталось — игра окончена
+          if (lives <= 0) {
+            gameOver();
+            return;
+          }
+        }
+      }
+    }
+
+    // Игровой цикл: повторяется много раз в секунду
+    function gameLoop() {
+      if (!isRunning) {
+        return; // если игра остановлена, выходим из цикла
+      }
+
+      update(); // обновляем логику
+      draw();   // рисуем кадр
+
+      animationId = requestAnimationFrame(gameLoop); // запрашиваем следующий кадр
+    }
+
+    // ==========================
+    // 3) СОБЫТИЯ (связь игрока и игры)
+    // ==========================
+
+    // Клик по кнопке "Начать"
+    startBtn.addEventListener("click", startGame);
+
+    // Клик по кнопке "Начать заново"
+    restartBtn.addEventListener("click", restartGame);
+
+    // Нажатие клавиш на клавиатуре
+    document.addEventListener("keydown", handleKeyDown);
+
+    // Отпускание клавиш
+    document.addEventListener("keyup", handleKeyUp);
+
+    // Движение мыши по игровому полю
+    canvas.addEventListener("mousemove", handleMouseMove);
+
+    // Первый отрисованный кадр (чтобы поле не было пустым до старта)
+    draw();
+  </script>
+</body>
+</html>
